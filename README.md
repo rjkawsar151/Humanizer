@@ -1,27 +1,15 @@
-# Linework 2.0
+# DSA- Project
 
-## Hosting
+## Text revision workflow
 
-Extract the archive locally. Upload only index.html and editor.js to the same public directory. Keep a backup of the earlier page. Open /index.html?test on your domain. A fresh page runs the real Revise text button on a short example. Look for "PASS. Revise text produced two edits." Open /index.html normally for your own writing.
+1. **Enter the text.** Paste English text into the editor. Choose **Natural** to simplify wording and trim common openings, or **Light** to limit edits to longer phrases. Select **Revise text**.
+2. **Split the text into sentences and words.** The editor stores sentences and tokens in arrays. Each token keeps its original spelling and position alongside a normalized form for matching.
+3. **Find repeated patterns.** Hash maps count repeated words, three-word phrases, and sentence openings. A rule-based part-of-speech tagger identifies similar sentence structures. A graph connects sentences that share content words.
+4. **Find possible edits.** The engine searches a trie for phrases it can simplify. It checks the surrounding words, punctuation, and sentence position before suggesting a replacement.
+5. **Choose and apply edits.** A priority queue built with a max heap gives longer matches higher priority. The engine skips overlapping edits and applies the selected changes from right to left so earlier text positions stay valid.
+6. **Check the revision.** The engine keeps the original sentence if an edit changes tracked numbers or qualifiers, adds grammar warnings, or leaves too little word overlap in a longer sentence. These checks can miss changes in meaning.
+7. **Compare the drafts.** The editor estimates reading ease and uses cosine similarity to measure word overlap. Dynamic programming calculates the word-level Levenshtein distance, which counts insertions, deletions, and substitutions.
+8. **Review and export.** Compare the drafts side by side. Uncheck any edit that changes the intended meaning or tone. Copy the revision, save it as a text file, or export a JSON report. If you ran external detector checks, you can enter the before-and-after scores manually before exporting.
 
-If the editor stays inactive, confirm that /editor.js?v=2 opens as JavaScript and the host permits scripts from the same origin. Refresh the page with Ctrl+F5 and clear any cached copy of the previous page. Check whether another default document takes precedence over index.html.
 
-For offline use, save Linework.html and open it directly in a current browser. A file preview may disable JavaScript. Nothing needs to be installed. Your drafts stay in the current tab unless you copy or download them. No external detector is called. The optional comparison fields start blank.
 
-## Editing
-
-Paste English prose into Original and press Revise text or Ctrl+Enter (Cmd+Enter on Mac). Natural trims stock openings and simplifies phrases. Light limits edits to longer expressions. Uncheck individual suggestions to undo them. Changing the input or mode clears the previous result and detector entries. The two example buttons replace the current text.
-
-Review emphasis, dates, claims and qualifiers. A sentence can be clear without needing changes. Rules cannot interpret every idiom, proper name, technical usage or quotation. Grammar checks and word overlap are estimates. No AI score is predicted or guaranteed.
-
-## Source and validation
-
-Node 24 is needed only for development. Edit start (page and CSS), core.js (analysis and rewriting) or end (controls), then run node build.cjs and node test.js. The tests run both script variants with simulated document elements and three sentence segmentation configurations. The hosted test is separate and runs in a browser. The included before and after text files are examples for this release. Earlier detector results do not apply to this output.
-
-## Algorithms
-
-The engine uses Intl.Segmenter where available and a punctuation fallback. Unicode tokens keep offsets. A small English lexicon, suffix rules and local context estimate part of speech. Maps count words, trigrams and sentence openings. A graph links sentences through shared content words. These diagnostics help review the two drafts.
-
-A trie finds phrase candidates. The binary max heap favors longer matches, and a greedy pass discards overlaps. Edits run right to left. Checks compare numeric and modal markers, common grammar flags and word overlap on longer sentences. Cosine similarity uses word counts and a small synonym map. Word edit distance uses rolling-array Levenshtein dynamic programming per changed sentence.
-
-For n tokens and a longest rule of L tokens, matching takes O(nL) trie probes. Ranking k candidates costs O(k log k) with up to O(k squared) overlap checks per sentence. Edit distance for a and b words takes O(ab) time and O(min(a,b)) space. Inputs are limited to 5,000 words and 60,000 UTF-16 units. Sentences above 300 words and sentences with common quote or link markers are left unchanged.
